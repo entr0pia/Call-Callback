@@ -61,11 +61,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "httpx" },
-    { name = "mcp" },
+    { name = "httpx", specifier = ">=0.27.0" },
+    { name = "mcp", specifier = ">=2.3.0" },
     { name = "platformdirs", specifier = ">=4.14.10" },
-    { name = "pydantic" },
-    { name = "pyyaml" },
+    { name = "pydantic", specifier = ">=2.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [package.metadata.requires-dev]

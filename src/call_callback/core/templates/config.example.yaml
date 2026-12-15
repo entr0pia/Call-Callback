@@ -4,7 +4,7 @@ relay:
   # 留空时将通过 /health 的 tokenFile 或默认 Sidecar 路径自动读取并在 401 时刷新
   token: ""
   token_file: ""
-  timeout_seconds: 10.0
+  timeout_seconds: 35.0
   max_retries: 3
   retry_base_seconds: 0.5
 

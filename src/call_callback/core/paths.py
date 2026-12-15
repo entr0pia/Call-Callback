@@ -31,6 +31,12 @@ class AppPaths:
     def ensure_dirs(self) -> None:
         self.config_dir.mkdir(parents=True, exist_ok=True)
         self.log_dir.mkdir(parents=True, exist_ok=True)
+        if os.name != "nt":
+            for directory in (self.config_dir, self.log_dir):
+                try:
+                    os.chmod(directory, 0o700)
+                except OSError:
+                    pass
 
 
 def _pick_path(explicit: str | Path | None, env_key: str, default: Path) -> Path:
