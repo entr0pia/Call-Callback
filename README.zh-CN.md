@@ -12,6 +12,9 @@
 
 ![Call-Callback 工作原理](https://raw.githubusercontent.com/entr0pia/Call-Callback/main/docs/architecture.png)
 
+1. **Antigravity Sidecar（`external-relay`）**：作为Antigravity桌面端托管的全局Sidecar运行在本地（默认监听`http://127.0.0.1:18765`），直接继承Antigravity实时内部环境变量（`ANTIGRAVITY_LS_ADDRESS`与`ANTIGRAVITY_CSRF_TOKEN`），对外提供受Bearer Token保护的`/health`、`/conversations`与`/send`本地HTTP接口。外部从智能体仅通过`Call-Callback` `stdio` MCP通信，由`Call-Callback`绕过系统代理并自动从`/health`读取与刷新Token，避免向外部智能体暴露Antigravity内部凭证。
+2. **会话查询与`agentapi`异步唤醒**：当从智能体调用`list_conversations`时，`external-relay`通过`ANTIGRAVITY_LS_ADDRESS`请求Antigravity内部的`ConversationService/ListConversations`接口；当从智能体调用`chat`时，`external-relay`调用Antigravity内置的`agentapi send-message --as-user -- <conversation_id> <prompt>`（Windows下自动解析`agentapi.BAT`直连`language_server.exe agentapi`以防止多行消息被`cmd.exe`截断），将`[Servant Callback]`消息注入目标主会话并异步唤醒主智能体。
+
 ## 前置准备
 
 - 已安装[`uv`](https://docs.astral.sh/uv/)，要求Python 3.11+

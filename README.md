@@ -12,6 +12,9 @@ A lightweight `stdio` MCP callback bridge enabling Servant agents to query recen
 
 ![How Call-Callback Works](https://raw.githubusercontent.com/entr0pia/Call-Callback/main/docs/architecture.png)
 
+1. **Antigravity Sidecar (`external-relay`)**: Managed directly by Antigravity Desktop as a global Sidecar (defaulting to `http://127.0.0.1:18765`), it inherits Antigravity's live runtime credentials (`ANTIGRAVITY_LS_ADDRESS` and `ANTIGRAVITY_CSRF_TOKEN`) and exposes authenticated local HTTP endpoints (`/health`, `/conversations`, `/send`). External Servant agents only talk to the `Call-Callback` `stdio` MCP server, which bypasses system proxies on loopback and automatically reads/refreshes the Sidecar Bearer token from `/health`—keeping internal Antigravity credentials isolated.
+2. **Conversation Query & `agentapi` Wakeup**: When a Servant calls `list_conversations`, `external-relay` queries Antigravity's `ConversationService/ListConversations` via `ANTIGRAVITY_LS_ADDRESS`. When a Servant calls `chat`, `external-relay` invokes Antigravity's built-in `agentapi send-message --as-user -- <conversation_id> <prompt>` (unwrapping `agentapi.BAT` directly to `language_server.exe agentapi` on Windows so multi-line messages are preserved) to inject the `[Servant Callback]` payload and wake the Master session asynchronously.
+
 ## Prerequisites
 
 - [`uv`](https://docs.astral.sh/uv/) installed (Python 3.11+ required)
