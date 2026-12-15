@@ -3,10 +3,22 @@ name = "Call-Callback"
 version = "0.1.0"
 description = "Lightweight stdio MCP callback bridge for Servant agents to message a Master Antigravity session"
 readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [
     { name = "entr0pia", email = "30486766+entr0pia@users.noreply.github.com" },
 ]
 requires-python = ">=3.11"
+keywords = ["mcp", "antigravity", "callback", "agent", "stdio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "httpx>=0.27.0",
     "mcp>=2.3.0",
@@ -14,6 +26,11 @@ dependencies = [
     "pydantic>=2.0",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/entr0pia/Call-Callback"
+Repository = "https://github.com/entr0pia/Call-Callback"
+Issues = "https://github.com/entr0pia/Call-Callback/issues"
 
 [project.scripts]
 call-callback = "call_callback:main"
