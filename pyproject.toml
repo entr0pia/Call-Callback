@@ -1,0 +1,32 @@
+[project]
+name = "Call-Callback"
+version = "0.1.0"
+description = "Lightweight stdio MCP callback bridge for external agents to message Antigravity"
+readme = "README.md"
+authors = [
+    { name = "entr0pia", email = "30486766+entr0pia@users.noreply.github.com" },
+]
+requires-python = ">=3.11"
+dependencies = ["httpx", "mcp", "platformdirs>=4.14.10", "pydantic", "pyyaml"]
+
+[project.scripts]
+call-callback = "call_callback:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "pytest-asyncio>=1.5.0", "ruff>=0.17.7"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
