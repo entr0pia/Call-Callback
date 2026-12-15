@@ -73,6 +73,24 @@ All package code lives under `src/call_callback/` grouped by functional domain:
   - `tests/test_mcp_chat.py`: `MCPServer` tool registration/execution, validation errors, `paths` / `doctor` CLI commands, and Sidecar doc/template sync verification.
   - Always inject `httpx.MockTransport` via `http_client` in unit tests, and pass an isolated `default_token_path` or explicit `token` in `RelayConfig` so tests never touch the developer's local `relay-token.txt`.
 
+### End-to-End (E2E) Testing
+
+Unit tests mock HTTP transport; to verify the full live Master–Servant callback loop against the running Antigravity `external-relay` Sidecar:
+
+1. **Preflight**: Ensure Antigravity Desktop and `external-relay` (`127.0.0.1:18765`) are running and pass:
+   ```powershell
+   $env:PYTHONUTF8=1; uv run --no-sync call-callback doctor
+   ```
+2. **Simulated Servant `stdio` MCP Flow**: Launch a simulated Servant (via subagent or an external `mcp.client.stdio.stdio_client` script placed in a temp/scratch directory outside the repo) spawning `uv --directory . run --no-sync call-callback`:
+   - Confirm `list_tools()` exposes `list_conversations` and `chat`.
+   - Call `list_conversations(limit=10)` and verify the target Master `conversation_id` is returned.
+   - Verify invalid arguments (such as `kind="invalid_kind"`) fail cleanly with MCP `isError=True`.
+   - Call `chat` targeting the Master `conversation_id` with `sender`, `session_id`, and `kind="result"`, then confirm:
+     - `chat` returns `delivered: true`, `truncated: false`, and a `log_file` path.
+     - The Master Antigravity conversation receives the `[Servant Callback]` wakeup message.
+     - The JSONL audit record is written to `log_file` with `delivered: true`.
+3. **Hygiene**: Never write temporary E2E test scripts inside the repository workspace; if testing live edits to `src/` or Sidecar `relay.py`, restart Antigravity (or toggle `external-relay` and reconnect the MCP server) so long-lived client processes reload the new code.
+
 ## Code Style Guidelines
 
 - Python 3.11+ features are expected: `StrEnum`, `datetime.UTC`, `X | Y` type unions, `from __future__ import annotations`.

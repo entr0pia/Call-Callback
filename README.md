@@ -1,6 +1,6 @@
 # Call-Callback
 
-轻量级`stdio` MCP回调桥接服务，让从智能体（Servant）在完成任务或遇到疑问时，主动查询近期Antigravity会话并将结果异步回传唤醒主智能体（Master）。
+轻量级`stdio` MCP回调桥接服务，让从智能体在完成任务或遇到疑问时，主动查询近期Antigravity会话并将结果异步回传，唤醒主智能体（Antigravity）。
 
 ## 工作原理
 
@@ -15,7 +15,7 @@
 
 ### 1. 安装配套Skills
 
-先为主、从两边智能体装上配套Skill：
+先为主智能体和从智能体分别装上配套Skill：
 
 ```bash
 npx skills add https://github.com/entr0pia/Call-Callback
@@ -25,8 +25,8 @@ npx skills add https://github.com/entr0pia/Call-Callback
 
 | Skill | 适用对象 | 作用 |
 |---|---|---|
-| [`ccb-master`](skills/ccb-master/SKILL.md) | 主智能体（Master，Antigravity） | 安装并检查`external-relay` Sidecar，派发任务时附带回调上下文，收到回调后继续追加对话 |
-| [`ccb-servant`](skills/ccb-servant/SKILL.md) | 从智能体（Servant） | 安装并配置`call-callback` MCP，规范何时及如何向主智能体发起回调 |
+| [`ccb-master`](skills/ccb-master/SKILL.md) | 主智能体（Antigravity） | 安装并检查`external-relay` Sidecar，派发任务时附带回调上下文，收到回调后继续追加对话 |
+| [`ccb-servant`](skills/ccb-servant/SKILL.md) | 从智能体（OpenCode、Codex等） | 安装并配置`call-callback` MCP，规范何时及如何向主智能体发起回调 |
 
 ### 2. 发给主智能体（Antigravity）的提示词
 
@@ -34,9 +34,9 @@ npx skills add https://github.com/entr0pia/Call-Callback
 请帮我在本地安装并启用 external-relay Sidecar，完成后确认本地回调服务正常运行。
 ```
 
-### 3. 发给从智能体（Servant）的提示词
+### 3. 发给从智能体的提示词
 
-发给要接入的从智能体（Servant），例如OpenCode、Claude Code、Codex，或者另一个Antigravity实例：
+发给要接入的从智能体，例如OpenCode、Claude Code、Codex，或者另一个Antigravity实例：
 
 ```text
 请帮我安装并配置 call-callback 本地 stdio MCP 服务，使用 `uvx Call-Callback` 启动（如尚未发布至PyPI可用 `uvx --from git+https://github.com/entr0pia/Call-Callback Call-Callback`），完成后调用 `list_conversations` 验证连通性。
@@ -46,8 +46,8 @@ npx skills add https://github.com/entr0pia/Call-Callback
 
 ## MCP工具
 
-- `list_conversations(limit=20, run_state="")`：获取近期主智能体（Master）Antigravity会话列表，按更新时间降序排列，支持按`RUN_STATE_RUNNING`或`RUN_STATE_IDLE`筛选（已向Sidecar透传`pageSize`避免超过20条时漏查）。
-- `chat(message, conversation_id="", sender="", session_id="", kind="reply")`：向目标主智能体（Master）会话投递消息并唤醒原会话。`conversation_id`留空时自动绑定唯一运行中会话；`kind`支持`result`、`question`、`progress`、`reply`；传入`sender`与`session_id`便于主智能体醒来后对同一从智能体（Servant）会话继续追加对话；返回值包含`truncated`标记以提示正文是否被截断。
+- `list_conversations(limit=20, run_state="")`：获取近期Antigravity会话列表，按更新时间降序排列，支持按`RUN_STATE_RUNNING`或`RUN_STATE_IDLE`筛选（已向Sidecar透传`pageSize`，避免超过20条时漏查）。
+- `chat(message, conversation_id="", sender="", session_id="", kind="reply")`：向目标主智能体会话投递消息并唤醒原会话。`conversation_id`留空时自动绑定唯一运行中的会话；`kind`支持`result`、`question`、`progress`、`reply`；传入`sender`与`session_id`便于主智能体醒来后对同一从智能体会话继续追加对话；返回值包含`truncated`标记以提示正文是否被截断。
 
 ## 配置与日志
 
@@ -89,7 +89,7 @@ callback:
 | `relay.timeout_seconds` | `float` | `35.0` | 单次HTTP请求超时秒数，需大于0（默认高于Sidecar 30s执行超时，避免提前超时重试） |
 | `relay.max_retries` | `int` | `3` | 网络错误、`429`或`5xx`响应时的最大重试次数（带Jitter退避与`idempotencyKey`去重） |
 | `relay.retry_base_seconds` | `float` | `0.5` | 指数退避重试的基础间隔秒数，需大于0 |
-| `callback.default_conversation_id` | `string` | `"auto"` | 调用`chat`未传`conversation_id`时的默认值；`"auto"`会绑定唯一`RUN_STATE_RUNNING`主智能体会话 |
+| `callback.default_conversation_id` | `string` | `"auto"` | 调用`chat`未传`conversation_id`时的默认值；`"auto"`会绑定唯一`RUN_STATE_RUNNING`会话 |
 | `callback.max_message_chars` | `int` | `4000` | 回调消息正文最大字符数，最低100，超出自动截断并在工具返回中标记`truncated: true` |
 
 ### 3. 环境变量覆写

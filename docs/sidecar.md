@@ -1,8 +1,8 @@
 # `external-relay` Sidecar安装说明
 
-`external-relay`是运行在Antigravity桌面端内的全局Sidecar HTTP网关（默认监听`127.0.0.1:18765`），负责持有Antigravity实时环境变量，让从智能体（Servant）通过`Call-Callback` MCP查询会话并以`agentapi --as-user`唤醒主智能体（Master）会话。
+`external-relay`是运行在Antigravity桌面端内的全局Sidecar HTTP网关（默认监听`127.0.0.1:18765`），负责持有Antigravity实时环境变量，让从智能体通过`Call-Callback` MCP查询会话并以`agentapi --as-user`唤醒主智能体会话。
 
-> 权威源码同步保存在[relay.py](file:///c:/Users/Peyton/gits/Call-Callback/src/call_callback/core/templates/relay.py)（由`pytest`与`ruff`自动校验一致）。
+> 权威源码同步保存在[relay.py](../src/call_callback/core/templates/relay.py)（由`pytest`与`ruff`自动校验一致）。
 
 ## 1. 创建Sidecar目录与配置
 
