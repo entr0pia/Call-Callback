@@ -281,4 +281,4 @@ if __name__ == "__main__":
 
 ## 2. 在`config.json`中启用
 
-编辑`~/.gemini/config/config.json`，在`"sidecars"`下加入`"external-relay": {"enabled": true}`（保留原有其他条目）。完成后确认`http://127.0.0.1:18765/health`返回`200`，若未热加载可重启Antigravity App并在侧边栏`Automations`中确认`External Agent Relay`开关处于开启状态。
+编辑`~/.gemini/config/config.json`，在`"sidecars"`下加入`"external-relay": {"enabled": true}`（保留原有其他条目）。**请勿手动填写某个业务项目的`projectId`**（留空让Antigravity桌面端自动生成并维护Sidecar专属的全局项目记录，避免`/new`新建会话误归属到特定业务项目）。完成后确认`http://127.0.0.1:18765/health`返回`200`，若未热加载可重启Antigravity App并在侧边栏`Automations`中确认`External Agent Relay`开关处于开启状态。
