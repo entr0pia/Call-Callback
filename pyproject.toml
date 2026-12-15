@@ -1,7 +1,7 @@
 [project]
 name = "Call-Callback"
 version = "0.1.0"
-description = "Lightweight stdio MCP callback bridge for external agents to message Antigravity"
+description = "Lightweight stdio MCP callback bridge for servant agents to message Antigravity"
 readme = "README.md"
 authors = [
     { name = "entr0pia", email = "30486766+entr0pia@users.noreply.github.com" },
