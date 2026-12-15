@@ -47,10 +47,10 @@ Please install and enable the external-relay Sidecar locally, and verify the loc
 
 ### 3. Prompt for the Servant Agent
 
-Send this to the Servant agent you want to connect (OpenCode, Claude Code, Codex, or another Antigravity instance):
+Send this prompt to the Servant agent you want to connect (OpenCode, Claude Code, Codex, or another Antigravity instance):
 
 ```text
-Please install and configure the call-callback local stdio MCP server launched via `uvx Call-Callback` (or `uvx --from git+https://github.com/entr0pia/Call-Callback Call-Callback` to install from GitHub), then call `list_conversations` to verify connectivity.
+Please install and configure the call-callback local stdio MCP server launched via `uvx Call-Callback`, then call `list_conversations` to verify connectivity.
 ```
 
 > If configuring on a secondary Antigravity instance, restart Antigravity App after updating the MCP config for it to take effect.

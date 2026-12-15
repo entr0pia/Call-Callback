@@ -43,12 +43,14 @@ npx skills add https://github.com/entr0pia/Call-Callback
 请帮我在本地安装并启用 external-relay Sidecar，完成后确认本地回调服务正常运行。
 ```
 
+> 如需手动配置Sidecar，请参阅[docs/sidecar.md](https://github.com/entr0pia/Call-Callback/blob/main/docs/sidecar.md)。
+
 ### 3. 发给从智能体的提示词
 
 发给要接入的从智能体，例如OpenCode、Claude Code、Codex，或者另一个Antigravity实例：
 
 ```text
-请帮我安装并配置 call-callback 本地 stdio MCP 服务，使用 `uvx Call-Callback` 启动（如尚未发布至PyPI可用 `uvx --from git+https://github.com/entr0pia/Call-Callback Call-Callback`），完成后调用 `list_conversations` 验证连通性。
+请帮我安装并配置 call-callback 本地 stdio MCP 服务，使用 `uvx Call-Callback` 启动，完成后调用 `list_conversations` 验证连通性。
 ```
 
 > 若配置在另一个Antigravity实例上，写入配置后重启一次Antigravity App即可生效。
