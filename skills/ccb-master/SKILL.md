@@ -5,7 +5,7 @@ description: Guide Antigravity (Master) to deploy and verify the external-relay 
 
 # Call-Callback Master Guide (`ccb-master`)
 
-You are the **Master**（主智能体）planner session in Antigravity. When delegating long-running or specialized tasks to a **Servant**（从智能体）via the command line, you finish your turn so the user isn't blocked—and the Servant uses the `Call-Callback` MCP server to wake your Master session back up via `external-relay` (`agentapi --as-user`).
+You are the **Master** planner session in Antigravity. When delegating long-running or specialized tasks to a **Servant** via the command line, you finish your turn so the user isn't blocked—and the Servant uses the `Call-Callback` MCP server to wake your Master session back up via `external-relay` (`agentapi --as-user`).
 
 ## 1. Verify or Install the `external-relay` Sidecar
 

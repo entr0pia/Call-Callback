@@ -5,7 +5,7 @@ description: Guide a Servant agent (OpenCode, Claude Code, Codex, or a secondary
 
 # Call-Callback Servant Guide (`ccb-servant`)
 
-You are acting as a **Servant**（从智能体）executing work delegated by an Antigravity **Master**（主智能体）conversation. Because Master may have ended its turn to wait asynchronously, the `call-callback` MCP server lets you query Master Antigravity conversations (`list_conversations`) and wake Master back up (`chat`) without handling internal Antigravity credentials yourself.
+You are acting as a **Servant** executing work delegated by an Antigravity **Master** conversation. Because Master may have ended its turn to wait asynchronously, the `call-callback` MCP server lets you query Master Antigravity conversations (`list_conversations`) and wake Master back up (`chat`) without handling internal Antigravity credentials yourself.
 
 ## 1. Configure `call-callback` MCP (If Not Already Loaded)
 

@@ -1,75 +1,83 @@
-# Call-Callback
+# Call and Callback
 
-轻量级`stdio` MCP回调桥接服务，让从智能体在完成任务或遇到疑问时，主动查询近期Antigravity会话并将结果异步回传，唤醒主智能体（Antigravity）。
+[![PyPI version](https://img.shields.io/pypi/v/Call-Callback.svg)](https://pypi.org/project/Call-Callback/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://pypi.org/project/Call-Callback/)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-green.svg)](https://github.com/entr0pia/Call-Callback/blob/main/LICENSE)
 
-## 工作原理
+**English** | [简体中文](https://github.com/entr0pia/Call-Callback/blob/main/README.zh-CN.md)
 
-![Call-Callback 工作原理](docs/architecture.png)
+A lightweight `stdio` MCP callback bridge enabling Servant agents to query recent Antigravity sessions and deliver asynchronous callbacks back to wake the Master Antigravity session.
 
-## 前置准备
+## How It Works
 
-- 已安装[`uv`](https://docs.astral.sh/uv/)，要求Python 3.11+
-- 已安装并打开Antigravity桌面端
+![How Call-Callback Works](https://raw.githubusercontent.com/entr0pia/Call-Callback/main/docs/architecture.png)
 
-## 快速开始
+## Prerequisites
 
-### 1. 安装配套Skills
+- [`uv`](https://docs.astral.sh/uv/) installed (Python 3.11+ required)
+- Antigravity Desktop installed and running
 
-先为主智能体和从智能体分别装上配套Skill：
+## Quick Start
+
+### 1. Install Companion Skills
+
+Install the companion skills for both the Master and Servant agents:
 
 ```bash
 npx skills add https://github.com/entr0pia/Call-Callback
 ```
 
-也可以手动将`skills/ccb-master`和`skills/ccb-servant`复制到对应智能体的全局Skills目录，例如`~/.agents/skills/`：
+Alternatively, manually copy `skills/ccb-master` and `skills/ccb-servant` to your agent's global skills directory (e.g., `~/.agents/skills/`):
 
-| Skill | 适用对象 | 作用 |
+| Skill | Target Agent | Purpose |
 |---|---|---|
-| [`ccb-master`](skills/ccb-master/SKILL.md) | 主智能体（Antigravity） | 安装并检查`external-relay` Sidecar，派发任务时附带回调上下文，收到回调后继续追加对话 |
-| [`ccb-servant`](skills/ccb-servant/SKILL.md) | 从智能体（OpenCode、Codex等） | 安装并配置`call-callback` MCP，规范何时及如何向主智能体发起回调 |
+| [`ccb-master`](https://github.com/entr0pia/Call-Callback/blob/main/skills/ccb-master/SKILL.md) | Master (Antigravity) | Deploy/verify the `external-relay` Sidecar, attach callback context when dispatching tasks, and resume Servant sessions on callback |
+| [`ccb-servant`](https://github.com/entr0pia/Call-Callback/blob/main/skills/ccb-servant/SKILL.md) | Servant (OpenCode, Codex, etc.) | Configure `call-callback` MCP and guide when and how to send callbacks back to Master |
 
-### 2. 发给主智能体（Antigravity）的提示词
-
-```text
-请帮我在本地安装并启用 external-relay Sidecar，完成后确认本地回调服务正常运行。
-```
-
-### 3. 发给从智能体的提示词
-
-发给要接入的从智能体，例如OpenCode、Claude Code、Codex，或者另一个Antigravity实例：
+### 2. Prompt for the Master Agent (Antigravity)
 
 ```text
-请帮我安装并配置 call-callback 本地 stdio MCP 服务，使用 `uvx Call-Callback` 启动（如尚未发布至PyPI可用 `uvx --from git+https://github.com/entr0pia/Call-Callback Call-Callback`），完成后调用 `list_conversations` 验证连通性。
+Please install and enable the external-relay Sidecar locally, and verify the local callback service is running properly.
 ```
 
-> 若配置在另一个Antigravity实例上，写入配置后重启一次Antigravity App即可生效。
+> For manual Sidecar installation details, see [docs/sidecar.md](https://github.com/entr0pia/Call-Callback/blob/main/docs/sidecar.md).
 
-## MCP工具
+### 3. Prompt for the Servant Agent
 
-- `list_conversations(limit=20, run_state="")`：获取近期Antigravity会话列表，按更新时间降序排列，支持按`RUN_STATE_RUNNING`或`RUN_STATE_IDLE`筛选（已向Sidecar透传`pageSize`，避免超过20条时漏查）。
-- `chat(message, conversation_id="", sender="", session_id="", kind="reply")`：向目标主智能体会话投递消息并唤醒原会话。`conversation_id`留空时自动绑定唯一运行中的会话；`kind`支持`result`、`question`、`progress`、`reply`；传入`sender`与`session_id`便于主智能体醒来后对同一从智能体会话继续追加对话；返回值包含`truncated`标记以提示正文是否被截断。
+Send this to the Servant agent you want to connect (OpenCode, Claude Code, Codex, or another Antigravity instance):
 
-## 配置与日志
+```text
+Please install and configure the call-callback local stdio MCP server launched via `uvx Call-Callback` (or `uvx --from git+https://github.com/entr0pia/Call-Callback Call-Callback` to install from GitHub), then call `list_conversations` to verify connectivity.
+```
 
-### 1. 查看路径与诊断
+> If configuring on a secondary Antigravity instance, restart Antigravity App after updating the MCP config for it to take effect.
+
+## MCP Tools
+
+- `list_conversations(limit=20, run_state="")`: Lists recent Antigravity conversations sorted by update time descending, with optional filtering by `RUN_STATE_RUNNING` or `RUN_STATE_IDLE` (forwards `pageSize` to the Sidecar so conversations beyond 20 entries are not missed).
+- `chat(message, conversation_id="", sender="", session_id="", kind="reply")`: Delivers a message to the target Master conversation and wakes it up. Leaving `conversation_id` empty binds the sole running conversation; `kind` accepts `result`, `question`, `progress`, or `reply`; passing `sender` and `session_id` allows Master to resume the same Servant session on follow-up turns; returns `truncated` to indicate if the body exceeded the max length.
+
+## Configuration & Logs
+
+### 1. Inspect Paths & Diagnostics
 
 ```powershell
 uvx Call-Callback paths
 uvx Call-Callback doctor
 ```
 
-- **配置文件**：首次运行自动按模板生成，位于系统标准用户配置目录（可使用`paths --no-init`只读查看）：
-  - Windows：`%LOCALAPPDATA%\Call-Callback\config.yaml`
-  - macOS：`~/Library/Application Support/Call-Callback/config.yaml`
-  - Linux：`~/.config/Call-Callback/config.yaml`
-- **审计日志**：按日期写入系统临时目录`call-callback/logs/call-callback-YYYY-MM-DD.log`，采用JSONL格式并自动脱敏Bearer Token，随系统临时目录机制自动清理。
+- **Configuration File**: Generated automatically from the built-in template on first run in your platform's standard user config directory (use `paths --no-init` to inspect read-only):
+  - Windows: `%LOCALAPPDATA%\Call-Callback\config.yaml`
+  - macOS: `~/Library/Application Support/Call-Callback/config.yaml`
+  - Linux: `~/.config/Call-Callback/config.yaml`
+- **Audit Logs**: Appended daily as JSONL files under the system temp directory at `call-callback/logs/call-callback-YYYY-MM-DD.log`, with Bearer tokens automatically redacted and automatic cleanup via OS temp rules.
 
-### 2. `config.yaml`配置说明
+### 2. `config.yaml` Reference
 
 ```yaml
 relay:
   url: "http://127.0.0.1:18765"
-  # 留空时自动从 /health 的 tokenFile 或默认 Sidecar 路径读取并在 401 时刷新
+  # Leave empty to auto-read from /health tokenFile or default Sidecar path and refresh on 401
   token: ""
   token_file: ""
   timeout_seconds: 35.0
@@ -81,28 +89,28 @@ callback:
   max_message_chars: 4000
 ```
 
-| 配置项 | 类型 | 默认值 | 说明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `relay.url` | `string` | `"http://127.0.0.1:18765"` | `external-relay` Sidecar的HTTP地址，回环地址默认绕过系统代理 |
-| `relay.token` | `string` | `""` | 静态Bearer Token；留空则自动发现并在遇到`401`时刷新 |
-| `relay.token_file` | `string` | `""` | 手动指定Token文件路径；留空时通过`/health`探测（仅限本地回环可信目录）或回退到`~/.gemini/antigravity/sidecar_data/external-relay/data/relay-token.txt` |
-| `relay.timeout_seconds` | `float` | `35.0` | 单次HTTP请求超时秒数，需大于0（默认高于Sidecar 30s执行超时，避免提前超时重试） |
-| `relay.max_retries` | `int` | `3` | 网络错误、`429`或`5xx`响应时的最大重试次数（带Jitter退避与`idempotencyKey`去重） |
-| `relay.retry_base_seconds` | `float` | `0.5` | 指数退避重试的基础间隔秒数，需大于0 |
-| `callback.default_conversation_id` | `string` | `"auto"` | 调用`chat`未传`conversation_id`时的默认值；`"auto"`会绑定唯一`RUN_STATE_RUNNING`会话 |
-| `callback.max_message_chars` | `int` | `4000` | 回调消息正文最大字符数，最低100，超出自动截断并在工具返回中标记`truncated: true` |
+| `relay.url` | `string` | `"http://127.0.0.1:18765"` | HTTP URL of the `external-relay` Sidecar; loopback hosts bypass system proxies by default |
+| `relay.token` | `string` | `""` | Static Bearer token; leave empty to auto-discover and refresh automatically on `401` |
+| `relay.token_file` | `string` | `""` | Custom token file path; when empty, discovered via `/health` (trusted local loopback paths only) or falls back to `~/.gemini/antigravity/sidecar_data/external-relay/data/relay-token.txt` |
+| `relay.timeout_seconds` | `float` | `35.0` | Per-request HTTP timeout in seconds (> 0; defaults above Sidecar's 30s subprocess timeout to avoid premature retries) |
+| `relay.max_retries` | `int` | `3` | Maximum retry attempts on network errors, `429`, or `5xx` responses (with jittered backoff and `idempotencyKey` deduplication) |
+| `relay.retry_base_seconds` | `float` | `0.5` | Base delay in seconds for exponential backoff retries (> 0) |
+| `callback.default_conversation_id` | `string` | `"auto"` | Default target when `chat` omits `conversation_id`; `"auto"` binds the sole `RUN_STATE_RUNNING` session |
+| `callback.max_message_chars` | `int` | `4000` | Maximum callback body characters (minimum 100); longer messages are truncated with `truncated: true` |
 
-### 3. 环境变量覆写
+### 3. Environment Variable Overrides
 
-环境变量优先级高于`config.yaml`，CLI参数优先级最高：
+Environment variables take precedence over `config.yaml`, and CLI flags take highest precedence:
 
-- `CALL_CALLBACK_RELAY_URL`：覆写`relay.url`
-- `CALL_CALLBACK_RELAY_TOKEN`：覆写`relay.token`
-- `CALL_CALLBACK_RELAY_TOKEN_FILE`：覆写`relay.token_file`
-- `CALL_CALLBACK_TIMEOUT_SECONDS`：覆写`relay.timeout_seconds`
-- `CALL_CALLBACK_MAX_RETRIES`：覆写`relay.max_retries`
-- `CALL_CALLBACK_RETRY_BASE_SECONDS`：覆写`relay.retry_base_seconds`
-- `CALL_CALLBACK_CONVERSATION_ID`：覆写`callback.default_conversation_id`
-- `CALL_CALLBACK_MAX_MESSAGE_CHARS`：覆写`callback.max_message_chars`
-- `CALL_CALLBACK_CONFIG_DIR`：覆写配置目录
-- `CALL_CALLBACK_LOG_DIR`：覆写临时日志目录
+- `CALL_CALLBACK_RELAY_URL`: Overrides `relay.url`
+- `CALL_CALLBACK_RELAY_TOKEN`: Overrides `relay.token`
+- `CALL_CALLBACK_RELAY_TOKEN_FILE`: Overrides `relay.token_file`
+- `CALL_CALLBACK_TIMEOUT_SECONDS`: Overrides `relay.timeout_seconds`
+- `CALL_CALLBACK_MAX_RETRIES`: Overrides `relay.max_retries`
+- `CALL_CALLBACK_RETRY_BASE_SECONDS`: Overrides `relay.retry_base_seconds`
+- `CALL_CALLBACK_CONVERSATION_ID`: Overrides `callback.default_conversation_id`
+- `CALL_CALLBACK_MAX_MESSAGE_CHARS`: Overrides `callback.max_message_chars`
+- `CALL_CALLBACK_CONFIG_DIR`: Overrides the config directory
+- `CALL_CALLBACK_LOG_DIR`: Overrides the temp log directory

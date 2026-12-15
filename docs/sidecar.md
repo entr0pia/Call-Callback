@@ -1,15 +1,15 @@
-# `external-relay` Sidecar安装说明
+# `external-relay` Sidecar Setup
 
-`external-relay`是运行在Antigravity桌面端内的全局Sidecar HTTP网关（默认监听`127.0.0.1:18765`），负责持有Antigravity实时环境变量，让从智能体通过`Call-Callback` MCP查询会话并以`agentapi --as-user`唤醒主智能体会话。
+`external-relay` runs inside Antigravity Desktop as a global Sidecar HTTP gateway (listening on `127.0.0.1:18765` by default). It holds live Antigravity runtime environment variables so Servant agents can list conversations and wake Master Antigravity sessions via `agentapi --as-user` through the `Call-Callback` MCP server.
 
-> 权威源码同步保存在[relay.py](../src/call_callback/core/templates/relay.py)（由`pytest`与`ruff`自动校验一致）。
+> Canonical source is maintained in [relay.py](../src/call_callback/core/templates/relay.py) (automatically verified against this document by `pytest`).
 
-## 1. 创建Sidecar目录与配置
+## 1. Create the Sidecar Directory and Files
 
-在`~/.gemini/config/sidecars/external-relay/`下创建以下两个文件：
+Create the following two files under `~/.gemini/config/sidecars/external-relay/`:
 
 ### `sidecar.json`
-将`command`替换为本机`uv`可执行文件的绝对路径（Windows下通常为`C:\Users\<用户名>\scoop\shims\uv.exe`，macOS/Linux可通过`which uv`确认）：
+Replace `command` with the absolute path to your local `uv` executable (on Windows typically `C:\Users\<YOUR_USER>\scoop\shims\uv.exe`; on macOS/Linux check with `which uv`):
 
 ```json
 {
@@ -27,7 +27,7 @@
 ```
 
 ### `relay.py`
-使用PEP 723内联依赖声明，由`uv run`自动缓存运行（特性：连接池复用、`idempotencyKey`防重放、`trust_env=False`绕过系统代理、POSIX下Token文件`0o600`权限保护、空字节与Windows命令行长度校验，以及自动解析`agentapi.BAT`真实`.exe`入口避免`cmd.exe`遇到`\n`截断消息）：
+Uses PEP 723 inline script metadata managed automatically by `uv run`. Key features: pooled `httpx.AsyncClient` reuse, `idempotencyKey` deduplication on retries, `trust_env=False` to bypass system proxies on loopback, `0o600` token file permissions on POSIX, null-byte and Windows command-line length checks, and automatic unwrapping of `agentapi.BAT` on Windows to invoke `language_server.exe agentapi` directly so multi-line messages are not truncated at `\n` by `cmd.exe`:
 
 ```python
 # /// script
@@ -357,6 +357,6 @@ if __name__ == "__main__":
     uvicorn.run(app, host=RELAY_HOST, port=RELAY_PORT, log_level="info")
 ```
 
-## 2. 在`config.json`中启用
+## 2. Enable in `config.json`
 
-编辑`~/.gemini/config/config.json`，在`"sidecars"`下加入`"external-relay": {"enabled": true}`（保留原有其他条目）。**请勿手动填写某个业务项目的`projectId`**（留空让Antigravity桌面端自动生成并维护Sidecar专属的全局项目记录，避免`/new`新建会话误归属到特定业务项目）。完成后确认`http://127.0.0.1:18765/health`返回`200`，若未热加载可重启Antigravity App并在侧边栏`Automations`中确认`External Agent Relay`开关处于开启状态。
+Edit `~/.gemini/config/config.json` and add `"external-relay": {"enabled": true}` under `"sidecars"` (preserving any existing entries). **Leave `projectId` unset** so Antigravity Desktop automatically creates and tracks a dedicated global project record for the Sidecar, preventing `/new` conversations from being routed into an unrelated project while `/send` and `/conversations` work across all projects. Verify `http://127.0.0.1:18765/health` returns `200`; if it does not hot-load within a few seconds, restart Antigravity App and confirm the **External Agent Relay** toggle is enabled in the **Automations** panel.
